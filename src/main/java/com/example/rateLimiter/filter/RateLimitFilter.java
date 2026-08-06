@@ -1,22 +1,21 @@
 package com.example.rateLimiter.filter;
 
-import com.example.rateLimiter.service.RateLimitService;
+import com.example.rateLimiter.service.RedisRateLimitService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
-@Component
+//@Component
 public class RateLimitFilter extends OncePerRequestFilter {
-    private final RateLimitService reateLimitService;
+    private final RedisRateLimitService redisReateLimitService;
 
-    public RateLimitFilter(RateLimitService reateLimitService) {
-        this.reateLimitService = reateLimitService;
+    public RateLimitFilter(RedisRateLimitService redisReateLimitService) {
+        this.redisReateLimitService = redisReateLimitService;
     }
 
     @Override
@@ -24,7 +23,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
         String clientIp = request.getRemoteAddr();
-        if(!reateLimitService.allowRequests(clientIp)) {
+        if(!redisReateLimitService.allowedRequest(clientIp)) {
             response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
             response.setContentType("text/plain");
             response.getWriter().write("Rate limit exceeded");
